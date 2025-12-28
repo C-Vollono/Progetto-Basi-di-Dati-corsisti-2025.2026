@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DdlMappings">
+    <mapping uuid="dfb4824b-c88c-42fd-920b-fa2cf6407e40" name="DatabaseBD Mapping">
+      <data-sources db="a0b895ad-deb5-4c17-ad37-5e01ceec08a9" />
+      <scope>
+        <node negative="1">
+          <node kind="schema" qname="databasebd" />
+          <node kind="database" qname="@" />
+        </node>
+      </scope>
+    </mapping>
+  </component>
+</project>
