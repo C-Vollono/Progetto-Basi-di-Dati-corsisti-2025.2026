@@ -2,19 +2,12 @@ package Database;
 
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.sql.*;
 
 public class OperationsDatabase {
-
-    /*Operazione1: REGISTRAZIONE DI UNA NUOVA PRENOTAZIONE IN ALLOGGIO
-        - L'utente inserisce come dati:
-        - Le date di Inizio e Fine della Prenotazione (Formato "YYYY-MM-DD")
-        - Numero di ospiti
-        - Id identificativo dell'alloggio che si vuole prenotare
-        - Email dell'utente che deve essere registrato
-     */
     //OP1
     public static void prenotazioneAlloggio(String dataInizio, String dataFine, int ospiti, int idAlloggio, String email, double sconto) {
 
@@ -61,6 +54,30 @@ public class OperationsDatabase {
                     return;
                 }
             }
+
+            //VERIFICA DISPONIBILITA ALLOGGIO
+            String queryVerificaDisponibilita = "SELECT COUNT(*) as ConflittiPrenotazioni " +
+                    "FROM Prenotazione " +
+                    "WHERE ID_Alloggio = ? " +
+                    "AND NOT (Data_Fine <= ? OR Data_Inizio >= ?)";
+
+            try (PreparedStatement verificaDisponibilita = DatabaseConnection.getConnection().prepareStatement(queryVerificaDisponibilita)) {
+                verificaDisponibilita.setInt(1, idAlloggio);
+                verificaDisponibilita.setString(2, dataInizio);
+                verificaDisponibilita.setString(3, dataFine);
+
+                ResultSet rsConflitti = verificaDisponibilita.executeQuery();
+                if (rsConflitti.next()) {
+                    int conflitti = rsConflitti.getInt("ConflittiPrenotazioni");
+                    if (conflitti > 0) {
+                        System.out.println("ERRORE: Alloggio NON disponibile nel periodo " + dataInizio + " - " + dataFine);
+                        System.out.println("Ci sono " + conflitti + " prenotazione/i almeno, in quel periodo!");
+                        return;
+                    }
+                }
+            }
+
+            System.out.println("Alloggio disponibile! Continuo con la prenotazione...\n");
 
             //GENERATORE DI UNA STRINGA CASUALE PER ID_prenotazione DI 7 LETTERE, TUTTE MAIUSCOLE
             String idPrenotazione = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
@@ -109,7 +126,7 @@ public class OperationsDatabase {
             System.out.println(" Prenotazione registrata con successo! ");
             System.out.println("  ID Prenotazione: " + idPrenotazione);
             System.out.println("  Email: " + email);
-            System.out.println("  Data: " + dataInizio + " - " + dataFine);
+            System.out.println("  Data: " + dataInizio + " Al " + dataFine);
             System.out.println("  Ospiti: " + ospiti);
             System.out.println("  Giorni: " + (int) giorni);
             System.out.println("  Costo per notte: €" + String.format("%.2f", costoGiornaliero));
@@ -240,8 +257,8 @@ public class OperationsDatabase {
                 return;
             }
 
-            if(genereSpecifico != null && !genereSpecifico.matches("Uomo|Donna|Misto")){
-                System.out.println("Genere Specifico non valido! Deve essere: Uomo, Donna o Misto");
+            if(genereSpecifico != null && !genereSpecifico.matches("Uomo|Donna|Misto|0")){
+                System.out.println("Genere Specifico non valido! Deve essere: Uomo, Donna o Misto oppure 0 se non è specificato!");
                 return;
             }
 
@@ -323,25 +340,36 @@ public class OperationsDatabase {
                     insertPS.setString(9, descrizione);
                     insertPS.setString(10, foto);
 
-                    if (utenze != null) insertPS.setInt(11, utenze);
-                    else insertPS.setNull(11, Types.TINYINT);
+                    if (tipoAlloggio.equals("Appartamento")) {
 
-                    if (animali != null) insertPS.setInt(12, animali);
-                    else insertPS.setNull(12, Types.TINYINT);
+                        insertPS.setInt(11, utenze != null ? utenze : 0);
+                        insertPS.setInt(12, animali != null ? animali : 0);
+                        insertPS.setInt(13, bagnoPrivato != null ? bagnoPrivato : 0);
+                        insertPS.setNull(14, Types.VARCHAR);
+                        insertPS.setInt(15, locali != null ? locali : 0);
+                        insertPS.setInt(16, piani != null ? piani : 0);
+                        insertPS.setNull(17, Types.INTEGER);
 
-                    if (bagnoPrivato != null) insertPS.setInt(13, bagnoPrivato);
-                    else insertPS.setNull(13, Types.TINYINT);
+                    } else if (tipoAlloggio.equals("Villa")) {
 
-                    insertPS.setString(14, genereSpecifico);
+                        insertPS.setInt(11, utenze != null ? utenze : 0);
+                        insertPS.setInt(12, animali != null ? animali : 0);
+                        insertPS.setInt(13, bagnoPrivato != null ? bagnoPrivato : 0);
+                        insertPS.setNull(14, Types.VARCHAR);
+                        insertPS.setInt(15, locali != null ? locali : 0);
+                        insertPS.setInt(16, piani != null ? piani : 0);
+                        insertPS.setInt(17, giardino != null ? giardino : 0);
 
-                    if (locali != null) insertPS.setInt(15, locali);
-                    else insertPS.setNull(15, Types.TINYINT);
+                    } else if (tipoAlloggio.equals("Camera Singola")) {
 
-                    if (piani != null) insertPS.setInt(16, piani);
-                    else insertPS.setNull(16, Types.TINYINT);
-
-                    if (giardino != null) insertPS.setInt(17, giardino);
-                    else insertPS.setNull(17, Types.TINYINT);
+                        insertPS.setNull(11, Types.INTEGER);
+                        insertPS.setNull(12, Types.INTEGER);
+                        insertPS.setInt(13, bagnoPrivato != null ? bagnoPrivato : 0);
+                        insertPS.setString(14, genereSpecifico != null ? genereSpecifico : "Misto");
+                        insertPS.setNull(15, Types.INTEGER);
+                        insertPS.setNull(16, Types.INTEGER);
+                        insertPS.setNull(17, Types.INTEGER);
+                    }
 
                     insertPS.setInt(18, idCitta);
                     insertPS.setString(19, emailHost);
@@ -499,5 +527,477 @@ public class OperationsDatabase {
         }
     }
 
+    //OP6
+    public static void stampaPrenotazioni () {
 
+        String prenotazioniTot = "SELECT * FROM Prenotazione";
+        int prenotazioniTotali = 1;
+
+        try(PreparedStatement stampaPrenotazioniPS = DatabaseConnection.getConnection().prepareStatement(prenotazioniTot)){
+            //ESECUZIONE QUERY
+            ResultSet rsPrenotazioni = stampaPrenotazioniPS.executeQuery();
+            System.out.println("REGISTRO PRENOTAZIONI:");
+
+            while (rsPrenotazioni.next()){
+
+                //STAMPA DELLE PRENOTAZIONI
+                String idPrenotazione = rsPrenotazioni.getString("ID_Prenotazione");
+                String dataInizio = rsPrenotazioni.getString("Data_Inizio");
+                String dataFine = rsPrenotazioni.getString("Data_Fine");
+                int ospiti = rsPrenotazioni.getInt("Ospiti");
+                double sconto = rsPrenotazioni.getDouble("Sconto");
+                double costoTotale = rsPrenotazioni.getDouble("Costo_Totale");
+                int idAlloggio = rsPrenotazioni.getInt("ID_Alloggio");
+                String email = rsPrenotazioni.getString("Email");
+
+                System.out.println("PRENOTAZIONE " + prenotazioniTotali);
+                System.out.println("ID Prenotazione: " + idPrenotazione);
+                System.out.println("Periodo di soggiorno: " + dataInizio + " Al " + dataFine);
+                System.out.println("Ospiti presenti: " + ospiti);
+                System.out.println("Sconto applicato: " + sconto + "%");
+                System.out.println("Costo finale del soggiorno: " + costoTotale + "€");
+                System.out.println("ID dell'alloggio scelto: " + idAlloggio);
+                System.out.println("Email dell'utente: " + email);
+                System.out.println();
+                prenotazioniTotali++;
+            }
+
+        }
+        catch(SQLException e){
+            System.out.println("Errore OP6: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e){
+            System.out.println("Errore: " + e.getMessage());
+        }
+
+    }
+
+    //OP7
+    public static void stampaProfessionistiAgenzia (String nomeAgenzia){
+
+        //CONTROLLI DEGLI INPUT
+        if(nomeAgenzia == null || nomeAgenzia.trim().isEmpty()){
+            System.out.println("Nome Agenzia non deve essere vuoto!");
+            return;
+        }
+
+        //CONTROLLO AGENZIA
+        String queryVerificaAgenzia = "SELECT Nome_Agenzia FROM Agenzia WHERE Nome_Agenzia = ?";
+        try(PreparedStatement verificaAgenziaPS = DatabaseConnection.getConnection().prepareStatement(queryVerificaAgenzia)) {
+            verificaAgenziaPS.setString(1, nomeAgenzia);
+            ResultSet rsAgenzia = verificaAgenziaPS.executeQuery();
+            if (!rsAgenzia.next()) {
+                System.out.println("Agenzia non trovata nel database! Nome: " + nomeAgenzia);
+                return;
+            }
+        } catch (SQLException e){
+            System.out.println("Errore nella verifica dell'agenzia: " + e.getMessage());
+            e.printStackTrace();
+            return;
+        }
+
+        //QUERY STAMPA PROFESSIONISTI
+        String query = "SELECT * FROM Host WHERE Tipo_Host = 'Professionista' AND Nome_Agenzia = ? ";
+        try(PreparedStatement stampaProfessionsitiPS = DatabaseConnection.getConnection().prepareStatement(query)){
+            stampaProfessionsitiPS.setString(1, nomeAgenzia);
+            ResultSet rsProfessionisti = stampaProfessionsitiPS.executeQuery();
+            System.out.println("PROFESSIONISTI PER AGENZIA " + nomeAgenzia);
+
+            while(rsProfessionisti.next()){
+
+                String email = rsProfessionisti.getString("Email");
+                double TassoRisposta = rsProfessionisti.getDouble("Tasso_Risposta");
+                String Nazionalità = rsProfessionisti.getString("Nazionalità");
+
+                System.out.println("Email: " + email);
+                System.out.println("Nazionalità: " + Nazionalità);
+                System.out.println("Tasso di risposta: " + TassoRisposta);
+                System.out.println();
+
+            }
+        }
+        catch(SQLException e){
+            System.out.println("Errore OP7: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e){
+            System.out.println("Errore: " + e.getMessage());
+        }
+    }
+
+    //OP8
+    public static void stampaUtenti(){
+
+        //QUERY STAMPA UTENTI E NUMERO PRENOTAZIONI
+        String query = "SELECT Utente.Email, Utente.Nome, Utente.Cognome, Utente.Nazionalità, Utente.Bio, " +
+                "COUNT(Prenotazione.ID_Prenotazione) as NumeroPrenotazioni " +
+                "FROM Utente " +
+                "LEFT JOIN Prenotazione ON Utente.Email = Prenotazione.Email " +
+                "GROUP BY Utente.Email, Utente.Nome, Utente.Cognome, Utente.Nazionalità, Utente.Bio";
+        try(PreparedStatement stampaUtentiPS = DatabaseConnection.getConnection().prepareStatement(query)){
+            ResultSet rsUtenti = stampaUtentiPS.executeQuery();
+            System.out.println("REGISTRO UTENTI");
+
+            while(rsUtenti.next()){
+
+                //STAMPA UTENTI
+                String email = rsUtenti.getString("Email");
+                String nome = rsUtenti.getString("Nome");
+                String cognome = rsUtenti.getString("Cognome");
+                String nazionalità = rsUtenti.getString("Nazionalità");
+                String bio = rsUtenti.getString("Bio");
+                int numeroPrenotazioni = rsUtenti.getInt("NumeroPrenotazioni");
+
+                System.out.println("Nome: " + nome);
+                System.out.println("Cognome: " + cognome);
+                System.out.println("Email: " + email);
+                System.out.println("Nazionalità: " + nazionalità);
+                if(bio != null && !bio.isEmpty()){
+                    System.out.println("Biografia: " + bio);
+                }else{
+                    System.out.println("Biografia: Non specificata");
+                }
+                System.out.println("Prenotazioni effettuate: " + numeroPrenotazioni);
+                System.out.println();
+            }
+        }
+        catch(SQLException e){
+            System.out.println("Errore OP8: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e){
+            System.out.println("Errore: " + e.getMessage());
+        }
+    }
+
+    //OP9
+    public static void stampaAlloggiHost(){
+
+        //QUERY STAMPA ALLOGGI PER HOST
+        String query = "SELECT Host.Email, Host.Nazionalità, Host.Tipo_host, " +
+                "COUNT(Alloggio.ID_Alloggio) as NumeroAlloggi " +
+                "FROM Host " +
+                "LEFT JOIN Alloggio ON Host.Email = Alloggio.Email_Host " +
+                "GROUP BY Host.Email, Host.Nazionalità, Host.Tipo_host";
+
+        int numeroHost = 0;
+        try(PreparedStatement stampaAlloggiPS = DatabaseConnection.getConnection().prepareStatement(query)){
+            ResultSet rsAlloggi = stampaAlloggiPS.executeQuery();
+
+            System.out.println(" ALLOGGI GESTITI DA OGNI HOST ");
+
+            while(rsAlloggi.next()){
+
+                String email = rsAlloggi.getString("Email");
+                String nazionalita = rsAlloggi.getString("Nazionalità");
+                String tipoHost = rsAlloggi.getString("Tipo_host");
+                int numeroAlloggi = rsAlloggi.getInt("NumeroAlloggi");
+
+                System.out.println("Host " + (numeroHost + 1));
+                System.out.println("Email: " + email);
+                System.out.println("Nazionalità: " + nazionalita);
+                System.out.println("Tipo Host: " + tipoHost);
+                System.out.println("Numero Alloggi getsiti: " + numeroAlloggi);
+                System.out.println();
+
+                numeroHost++;
+            }
+        }catch (SQLException e){
+            System.out.println("Errore OP9: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Errore: " + e.getMessage());
+        }
+    }
+
+    //OP10
+    public static void ricercaAlloggiDisponibili(String dataInizio, String dataFine, int numeroOspiti){
+
+        //CONTROLLI DEGLI INPUT
+        if(dataInizio == null || dataInizio.trim().isEmpty()){
+            System.out.println("Data Inizio non deve essere vuota!");
+            return;
+        }
+
+        if(dataFine == null || dataFine.trim().isEmpty()){
+            System.out.println("Data Fine non deve essere vuota!");
+            return;
+        }
+
+        if(numeroOspiti <= 0){
+            System.out.println("Numero ospiti deve essere maggiore di 0!");
+            return;
+        }
+
+        try{
+            LocalDate inizio = LocalDate.parse(dataInizio);
+            LocalDate fine = LocalDate.parse(dataFine);
+
+            if(inizio.isAfter(fine)){
+                System.out.println("Data Inizio non puo` essere successiva a Data Fine!");
+                return;
+            }
+
+            if(inizio.isBefore(LocalDate.now())){
+                System.out.println("Data Inizio non puo` essere nel passato!");
+                return;
+            }
+        }catch(DateTimeParseException e){
+            System.out.println("Formato data non valido! Formato: YYYY-MM-DD");
+            return;
+        }
+
+        //QUERY RICERCA
+        String query = "SELECT Alloggio.ID_Alloggio, Alloggio.Nome, Alloggio.Via, Alloggio.Numero_civico, Alloggio.Tipo_Alloggio, " +
+                "Alloggio.Max_Ospiti, Alloggio.Costo, Alloggio.Descrizione, Alloggio.Email_Host " +
+                "FROM Alloggio " +
+                "WHERE Alloggio.Max_Ospiti >= ? " +
+                "AND Alloggio.ID_Alloggio NOT IN ( SELECT Prenotazione.ID_Alloggio FROM Prenotazione " +
+                "WHERE(Prenotazione.Data_Inizio < ? AND Prenotazione.Data_Fine > ?))";
+        try(PreparedStatement ricercaPS = DatabaseConnection.getConnection().prepareStatement(query)){
+            ricercaPS.setInt(1, numeroOspiti);
+            ricercaPS.setString(2, dataFine);
+            ricercaPS.setString(3, dataInizio);
+            ResultSet rsAlloggi = ricercaPS.executeQuery();
+
+            System.out.println(" RICERCA ALLOGGI DISPONIBILI ");
+            System.out.println("Dal: " + dataInizio + "Al: " + dataFine);
+            System.out.println("Ospiti: " + numeroOspiti);
+            System.out.println();
+
+            int numeroAlloggio = 0;
+            while(rsAlloggi.next()){
+                int idAlloggio = rsAlloggi.getInt("ID_Alloggio");
+                String nome = rsAlloggi.getString("Nome");
+                String via = rsAlloggi.getString("Via");
+                String numeroCivico = rsAlloggi.getString("Numero_civico");
+                String tipoAlloggio = rsAlloggi.getString("Tipo_Alloggio");
+                int maxOspiti = rsAlloggi.getInt("Max_Ospiti");
+                double costo = rsAlloggi.getDouble("Costo");
+                String descrizione = rsAlloggi.getString("Descrizione");
+                String emailHost = rsAlloggi.getString("Email_Host");
+
+                System.out.println("Alloggio: " + (numeroAlloggio + 1));
+                System.out.println("ID: " + idAlloggio);
+                System.out.println("Nome: " + nome);
+                System.out.println("Indirizzo: " + via + ", " + numeroCivico);
+                System.out.println("Tipo: " + tipoAlloggio);
+                System.out.println("Max ospiti: " + maxOspiti);
+                System.out.println("Costo per notte: " +String.format("%.2f", costo));
+                System.out.println("Descrizione: " + descrizione);
+                System.out.println("Host: " + emailHost);
+                System.out.println();
+                numeroAlloggio++;
+            }
+        }catch (SQLException e){
+            System.out.println("Errore OP10: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Errore: " + e.getMessage());
+        }
+    }
+
+    //OP11
+    public static void stampaPrenotazioni30giorni(){
+        //QUERY STAMPA PRENOTAZIONI DEGLI UTENTI >= 30
+        String query = "SELECT Utente.Email, Utente.Nome, Utente.Cognome, Utente.Nazionalità " +
+                "FROM Utente " +
+                "LEFT JOIN Prenotazione ON Utente.email = Prenotazione.Email " +
+                "GROUP BY Utente.Email, Utente.Nome, Utente.Cognome, Utente.Nazionalità " +
+                "HAVING SUM(DATEDIFF(Prenotazione.Data_Fine, Prenotazione.Data_Inizio)) >= 30";
+        try(PreparedStatement stampaPrenotazioniPS = DatabaseConnection.getConnection().prepareStatement(query)){
+            ResultSet rsPrenotazioni = stampaPrenotazioniPS.executeQuery();
+
+            System.out.println(" UTENTI CON PRENOTAZIONI >= 30 GIORNI ");
+            System.out.println();
+
+            int numeroutente = 0;
+            while(rsPrenotazioni.next()){
+                String email = rsPrenotazioni.getString("Email");
+                String nome = rsPrenotazioni.getString("Nome");
+                String cognome = rsPrenotazioni.getString("Cognome");
+                String nazionalita = rsPrenotazioni.getString("Nazionalità");
+
+                System.out.println("UTENTE " + (numeroutente + 1));
+                System.out.println("Email: " + email);
+                System.out.println("Nome: " + nome + " " + cognome);
+                System.out.println("Nazionalità: " + nazionalita);
+                System.out.println();
+
+                numeroutente++;
+            }
+        }catch(SQLException e){
+            System.out.println("Errore OP11: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Errore: " + e.getMessage());
+        }
+    }
+
+    //OP12
+    public static void stampaRatingHostMedio(){
+        //QUERY RICERCA
+        String query = "SELECT Host.Email, Host.Nazionalità, Host.Tipo_host, " +
+                "AVG(Recensione.Disponibilità_Host) as RatingDisponibilità, " +
+                "AVG(Recensione.Qualità_complessiva) as RatingQualità, " +
+                "AVG(Recensione.Precisione_Annuncio) as RatingPrecisione, " +
+                "AVG(Recensione.Pulizia) as RatingPulizia " +
+                "FROM Host " +
+                "LEFT JOIN Alloggio ON Host.Email = Alloggio.Email_Host " +
+                "LEFT JOIN Prenotazione ON Alloggio.ID_Alloggio = Prenotazione.ID_Alloggio " +
+                "LEFT JOIN Recensione ON Prenotazione.ID_Prenotazione = Recensione.ID_Prenotazione " +
+                "WHERE Recensione.ID_Prenotazione IS NOT NULL " +
+                "GROUP BY Host.Email, Host.Nazionalità, Host.Tipo_host";
+        try(PreparedStatement stampaRatingPS = DatabaseConnection.getConnection().prepareStatement(query)){
+            ResultSet rsRating = stampaRatingPS.executeQuery();
+
+            System.out.println(" RATING MEDIO DI OGNI HOST ");
+            System.out.println();
+
+            int numeroHost = 0;
+            while(rsRating.next()){
+                String email = rsRating.getString("Email");
+                String nazionalita = rsRating.getString("Nazionalità");
+                String tipoHost = rsRating.getString("Tipo_host");
+                double ratingDisponibilita = rsRating.getDouble("RatingDisponibilità");
+                double ratingQualita = rsRating.getDouble("RatingQualità");
+                double ratingPrecisione = rsRating.getDouble("RatingPrecisione");
+                double ratingPulizia = rsRating.getDouble("RatingPulizia");
+
+                System.out.println(" HOST " + (numeroHost + 1));
+                System.out.println("Email: " + email);
+                System.out.println("Nazionalita`: " + nazionalita);
+                System.out.println("Tipo Host: " + tipoHost);
+                System.out.println(" MEDIA DEI RATING ");
+                System.out.println("Rating Disponibilita` Host : " + String.format("%.2f", ratingDisponibilita));
+                System.out.println("Rating Qualita` Complessiva: " + String.format("%.2f", ratingQualita));
+                System.out.println("Rating Precisione Annuncio: " + String.format("%.2f", ratingPrecisione));
+                System.out.println("Rating Pulizia : " + String.format("%.2f", ratingPulizia));
+                System.out.println();
+
+                numeroHost++;
+            }
+        }catch(SQLException e){
+            System.out.println("Errore OP12: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Errore: " + e.getMessage());
+        }
+    }
+
+    //OP13
+    public static void stampaClassificaHost(){
+        //QUERY STAMPA CLASSIFICA
+        String query = "SELECT Host.Email, Host.Nazionalità, Host.Tipo_host, " +
+                "COUNT(Recensione.ID_Prenotazione) as NumeroRecensioni " +
+                "FROM Host " +
+                "LEFT JOIN Alloggio ON Host.Email = Alloggio.Email_Host " +
+                "LEFT JOIN Prenotazione ON Alloggio.ID_Alloggio = Prenotazione.ID_Alloggio " +
+                "LEFT JOIN Recensione ON Prenotazione.ID_Prenotazione = Recensione.ID_Prenotazione " +
+                "GROUP BY Host.Email, Host.Nazionalità, Host.Tipo_host " +
+                "ORDER BY NumeroRecensioni DESC";
+        try(PreparedStatement stampaClassificaPS = DatabaseConnection.getConnection().prepareStatement(query)){
+            ResultSet rsClassifica = stampaClassificaPS.executeQuery();
+
+            System.out.println(" CLASSIFICA HOST PER NUMERO DI RECENSIONI ");
+            System.out.println();
+
+            int posizione = 0;
+            while(rsClassifica.next()){
+                String email = rsClassifica.getString("Email");
+                String nazionalita = rsClassifica.getString("Nazionalità");
+                String tipoHost = rsClassifica.getString("Tipo_host");
+                int numeroRecensioni = rsClassifica.getInt("NumeroRecensioni");
+
+                System.out.println(" POSIZIONE: " + (posizione + 1));
+                System.out.println("Email: " + email);
+                System.out.println("Nazionalita`: " + nazionalita);
+                System.out.println("Tipo Host: " + tipoHost);
+                System.out.println("Numero Recensioni: " + numeroRecensioni);
+                System.out.println();
+
+                posizione++;
+            }
+        }catch (SQLException e){
+            System.out.println("Errore OP13: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Errore: " + e.getMessage());
+        }
+    }
+
+    //OP14
+    public static void stampaAlloggi30Ospiti(){
+        //QUERY STAMPA ALLOGGI CON TOT.OSPITI > 30
+        String query = "SELECT Alloggio.Nome, Alloggio.Descrizione, " +
+                "SUM(Prenotazione.Ospiti) as OspitiTotali " +
+                "FROM Alloggio " +
+                "LEFT JOIN Prenotazione ON Alloggio.ID_Alloggio = Prenotazione.ID_Alloggio " +
+                "GROUP BY Alloggio.Nome, Alloggio.Descrizione " +
+                "HAVING SUM(Prenotazione.Ospiti) >= 30";
+
+        try(PreparedStatement stampaAlloggiPS = DatabaseConnection.getConnection().prepareStatement(query)){
+            ResultSet rsAlloggi = stampaAlloggiPS.executeQuery();
+
+            System.out.println(" ALLOGGI CHE HANNO OSPITATO >= 30 OSPITI ");
+            System.out.println();
+
+            int numeroAlloggio = 0;
+            while(rsAlloggi.next()){
+                String nome = rsAlloggi.getString("Nome");
+                String descrizione = rsAlloggi.getString("Descrizione");
+                int ospitiTotali = rsAlloggi.getInt("OspitiTotali");
+
+                System.out.println("ALLOGGIO " + (numeroAlloggio + 1));
+                System.out.println("Nome: " + nome);
+                System.out.println("Descrizione: " + descrizione);
+                System.out.println("Ospiti Totali ospitati: " + ospitiTotali);
+                System.out.println();
+
+                numeroAlloggio++;
+            }
+        }catch(SQLException e){
+            System.out.println("Errore OP14: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Errore: " + e.getMessage());
+        }
+    }
+
+    //OP15
+    public static void stampaUtentisenzaEsperienza(){
+        //QUERY STAMPA UTENTI SENZA ESPERIENZA
+        String query = "SELECT Utente.Email, Utente.Nome, Utente.Cognome, Utente.Nazionalità " +
+                "FROM Utente " +
+                "LEFT JOIN Acquisto ON Utente.Email = Acquisto.Email " +
+                "WHERE Acquisto.Email IS NULL " +
+                "GROUP BY Utente.Email, Utente.Nome, Utente.Cognome, Utente.Nazionalità";
+
+        try(PreparedStatement stampaUtentiPS = DatabaseConnection.getConnection().prepareStatement(query)){
+            ResultSet rsUtenti = stampaUtentiPS.executeQuery();
+
+            System.out.println(" UTENTI CHE NON HANNO PRENOTATO ESPERIENZE ");
+            System.out.println();
+
+            int numeroUtente = 0;
+            while(rsUtenti.next()){
+
+                String email = rsUtenti.getString("Email");
+                String nome = rsUtenti.getString("Nome");
+                String cognome = rsUtenti.getString("Cognome");
+                String nazionalita = rsUtenti.getString("Nazionalità");
+
+                System.out.println(" Utente " + (numeroUtente + 1));
+                System.out.println("Email: " + email);
+                System.out.println("Nome: " + nome);
+                System.out.println("Cognome: " + cognome);
+                System.out.println("Nazionalità: " + nazionalita);
+                System.out.println();
+
+                numeroUtente++;
+            }
+        }catch (SQLException e){
+            System.out.println("Errore OP15: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Errore: " + e.getMessage());
+        }
+    }
 }

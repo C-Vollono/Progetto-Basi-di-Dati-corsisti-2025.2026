@@ -17,9 +17,19 @@ public class TEST {
             System.out.println("3. Test OP3 - Aggiunta di un nuovo alloggio");
             System.out.println("4. Test OP4 - Aggiunta servizio per alloggio");
             System.out.println("5. Test OP5 - Modifica locali appartamento");
+            System.out.println("6. Test OP6 - Stampa prenotazioni registrate");
+            System.out.println("7. Test OP7 - Stampa professionisti agenzia");
+            System.out.println("8. Test OP8 - Stampa utenti e prenotazioni");
+            System.out.println("9. Test OP9 - Alloggi gestiti da ogni host");
+            System.out.println("10. Test OP10 - Ricerca alloggi disponibili");
+            System.out.println("11. Test OP11 - Utenti con prenotazioni >= 30 giorni");
+            System.out.println("12. Test OP12 - Rating medio degli host");
+            System.out.println("13. Test OP13 - Classifica host per numero recensioni");
+            System.out.println("14. Test OP14 - Alloggi che hanno ospitato >= 30 ospiti");
+            System.out.println("15. Test OP15 - Utenti senza esperienze prenotate");
             System.out.println("0. Esci");
 
-            System.out.print("\nScegli (0-5): ");
+            System.out.print("\nScegli (0-15): ");
             int operazione = Integer.parseInt(sc.nextLine().trim());
 
             switch (operazione) {
@@ -38,6 +48,41 @@ public class TEST {
                 case 5:
                     testOP5(sc);
                     break;
+                case 6:
+                    testOP6(sc);
+                    break;
+                case 7:
+                    testOP7(sc);
+                    break;
+                case 8:
+                    testOP8(sc);
+                    break;
+                case 9:
+                    testOP9(sc);
+                    break;
+                case 10:
+                    testOP10(sc);
+                    break;
+                case 11:
+                    testOP11(sc);
+                    break;
+
+                case 12:
+                    testOP12(sc);
+                    break;
+
+                case 13:
+                    testOP13(sc);
+                    break;
+
+                case 14:
+                    testOP14(sc);
+                    break;
+
+                case 15:
+                    testOP15(sc);
+                    break;
+
                 case 0:
                     continua = false;
                     System.out.println("\n👋 Arrivederci!");
@@ -529,5 +574,429 @@ public class TEST {
         }
     }
 
+    // ========== TEST OP6 ==========
+    static void testOP6(Scanner sc) {
+        boolean continua = true;
 
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║       TEST OP6 - STAMPA PRENOTAZIONI REGISTRATE    ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN'AZIONE:");
+            System.out.println("1. 📊 Visualizza tutte le prenotazioni");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-1): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n📊 Caricamento dati prenotazioni...");
+                    OperationsDatabase.stampaPrenotazioni();
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
+
+    // ========== TEST OP7 ==========
+    static void testOP7(Scanner sc) {
+        boolean continua = true;
+
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║   TEST OP7 - STAMPA PROFESSIONISTI AGENZIA         ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN TEST:");
+            System.out.println("1. ✅ Test NORMALE - TravelRoma");
+            System.out.println("2. ✅ Test NORMALE - MilanoTour");
+            System.out.println("3. ❌ Test AGENZIA INESISTENTE (deve dare errore)");
+            System.out.println("4. 🔧 Test PERSONALIZZATO (inserisci nome agenzia)");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-4): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n✅ Test NORMALE - TravelRoma...");
+                    OperationsDatabase.stampaProfessionistiAgenzia("TravelRoma");
+                    break;
+
+                case 2:
+                    System.out.println("\n✅ Test NORMALE - MilanoTour...");
+                    OperationsDatabase.stampaProfessionistiAgenzia("MilanoTour");
+                    break;
+
+                case 3:
+                    System.out.println("\n❌ Test AGENZIA INESISTENTE (deve dare errore)...");
+                    OperationsDatabase.stampaProfessionistiAgenzia("AgenziaFantasma");
+                    break;
+
+                case 4:
+                    System.out.println("\n📝 INSERISCI IL NOME DELL'AGENZIA:\n");
+                    System.out.println("🏢 Agenzie disponibili:");
+                    System.out.println("   - TravelRoma");
+                    System.out.println("   - MilanoTour\n");
+
+                    System.out.print("Nome Agenzia: ");
+                    String nomeAgenzia = sc.nextLine().trim();
+
+                    OperationsDatabase.stampaProfessionistiAgenzia(nomeAgenzia);
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
+
+    // ========== TEST OP8 ==========
+    static void testOP8(Scanner sc) {
+        boolean continua = true;
+
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║         TEST OP8 - STAMPA UTENTI E PRENOTAZIONI    ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN'AZIONE:");
+            System.out.println("1. 📊 Visualizza tutti gli utenti");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-1): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n📊 Caricamento dati utenti...");
+                    OperationsDatabase.stampaUtenti();
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
+
+    // ========== TEST OP9 ==========
+    static void testOP9(Scanner sc) {
+        boolean continua = true;
+
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║      TEST OP9 - ALLOGGI GESTITI DA OGNI HOST       ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN'AZIONE:");
+            System.out.println("1. 📊 Visualizza alloggi per host");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-1): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n📊 Caricamento dati alloggi per host...");
+                    OperationsDatabase.stampaAlloggiHost();
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
+
+    // ========== TEST OP10 ==========
+    static void testOP10(Scanner sc) {
+        boolean continua = true;
+
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║    TEST OP10 - RICERCA ALLOGGI DISPONIBILI         ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN TEST:");
+            System.out.println("1. ✅ Test NORMALE - Ricerca con dati validi");
+            System.out.println("2. ❌ Test DATE INVALIDE (inizio > fine)");
+            System.out.println("3. ❌ Test OSPITI INVALIDI (0 ospiti)");
+            System.out.println("4. 🔧 Test PERSONALIZZATO (inserisci i dati)");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-4): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n✅ Test NORMALE con dati validi...");
+                    OperationsDatabase.ricercaAlloggiDisponibili("2026-09-01", "2026-09-05", 2);
+                    break;
+
+                case 2:
+                    System.out.println("\n❌ Test DATE INVALIDE (inizio > fine)...");
+                    OperationsDatabase.ricercaAlloggiDisponibili("2026-09-05", "2026-09-01", 2);
+                    break;
+
+                case 3:
+                    System.out.println("\n❌ Test OSPITI INVALIDI (0 ospiti)...");
+                    OperationsDatabase.ricercaAlloggiDisponibili("2026-09-01", "2026-09-05", 0);
+                    break;
+
+                case 4:
+                    System.out.println("\n📝 INSERISCI I CRITERI DI RICERCA:\n");
+                    System.out.println("📅 Date disponibili: da 2026-09-01 in poi");
+                    System.out.println("👥 Ospiti: 1-10");
+                    System.out.println("🏠 Alloggi disponibili con capacità varia\n");
+
+                    System.out.print("Data inizio (YYYY-MM-DD): ");
+                    String dataInizio = sc.nextLine().trim();
+
+                    System.out.print("Data fine (YYYY-MM-DD): ");
+                    String dataFine = sc.nextLine().trim();
+
+                    System.out.print("Numero ospiti: ");
+                    int numeroOspiti = Integer.parseInt(sc.nextLine().trim());
+
+                    OperationsDatabase.ricercaAlloggiDisponibili(dataInizio, dataFine, numeroOspiti);
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
+
+    // ========== TEST OP11 ==========
+    static void testOP11(Scanner sc) {
+        boolean continua = true;
+
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║   TEST OP11 - UTENTI CON PRENOTAZIONI >= 30 GG    ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN'AZIONE:");
+            System.out.println("1. 👤 Visualizza utenti con >= 30 giorni di prenotazioni");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-1): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n👤 Caricamento utenti con >= 30 giorni di prenotazioni...");
+                    OperationsDatabase.stampaPrenotazioni30giorni();
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
+
+    // ========== TEST OP12 ==========
+    static void testOP12(Scanner sc) {
+        boolean continua = true;
+
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║    TEST OP12 - RATING MEDIO DEGLI HOST             ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN'AZIONE:");
+            System.out.println("1. ⭐ Visualizza rating medio di ogni host");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-1): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n⭐ Caricamento rating medi degli host...");
+                    OperationsDatabase.stampaRatingHostMedio();
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
+
+    // ========== TEST OP13 ==========
+    static void testOP13(Scanner sc) {
+        boolean continua = true;
+
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║  TEST OP13 - CLASSIFICA HOST PER RECENSIONI        ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN'AZIONE:");
+            System.out.println("1. 🏆 Visualizza classifica host per numero recensioni");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-1): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n🏆 Caricamento classifica host...");
+                    OperationsDatabase.stampaClassificaHost();
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
+
+    // ========== TEST OP14 ==========
+    static void testOP14(Scanner sc) {
+        boolean continua = true;
+
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║  TEST OP14 - ALLOGGI CHE HANNO OSPITATO >= 30 GG  ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN'AZIONE:");
+            System.out.println("1. 🏠 Visualizza alloggi che hanno ospitato >= 30 ospiti");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-1): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n🏠 Caricamento alloggi con >= 30 ospiti...");
+                    OperationsDatabase.stampaAlloggi30Ospiti();
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
+
+    // ========== TEST OP15 ==========
+    static void testOP15(Scanner sc) {
+        boolean continua = true;
+
+        System.out.println("\n╔════════════════════════════════════════════════════╗");
+        System.out.println("║ TEST OP15 - UTENTI SENZA ESPERIENZE PRENOTATE      ║");
+        System.out.println("╚════════════════════════════════════════════════════╝");
+
+        while (continua) {
+            System.out.println("\n📋 SCEGLI UN'AZIONE:");
+            System.out.println("1. 👤 Visualizza utenti senza esperienze prenotate");
+            System.out.println("0. Indietro");
+
+            System.out.print("\nScegli (0-1): ");
+            int scelta = Integer.parseInt(sc.nextLine().trim());
+
+            switch (scelta) {
+                case 1:
+                    System.out.println("\n👤 Caricamento utenti senza esperienze...");
+                    OperationsDatabase.stampaUtentisenzaEsperienza();
+                    break;
+
+                case 0:
+                    continua = false;
+                    break;
+
+                default:
+                    System.out.println("❌ Scelta non valida!");
+            }
+
+            if (continua && scelta != 0) {
+                System.out.print("\n🔄 Premere INVIO per continuare...");
+                sc.nextLine();
+            }
+        }
+    }
 }
